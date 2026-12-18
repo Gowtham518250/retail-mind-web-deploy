@@ -1,15 +1,23 @@
 /*
- * Temporary compatibility bridge for this prebuilt Flutter release.
- * It upgrades the embedded HTTP staging API origin to the trusted HTTPS
- * public-IP endpoint before Flutter's compiled application code starts.
- * Remove this bridge after rebuilding Flutter with the HTTPS API base URL.
+ * Temporary compatibility bridge for this prebuilt Flutter staging release.
+ * It upgrades the compiled HTTP API origin to the AWS HTTPS staging gateway
+ * before Flutter application code starts. Replace this bridge after rebuilding
+ * Flutter with an explicit HTTPS API base URL.
+ *
+ * NOTE: The API Gateway target is staging-only and must not be used for
+ * production customer traffic or Play Store APK releases.
  */
 (() => {
   'use strict';
 
   const OLD_HTTP = 'http://retailmind-api-staging.ap-southeast-2.elasticbeanstalk.com';
   const OLD_WS = 'ws://retailmind-api-staging.ap-southeast-2.elasticbeanstalk.com';
-  const API_HTTPS = 'https://16.179.241.53';
+
+  // AWS API Gateway terminates HTTPS and proxies HTTP API calls to staging.
+  const API_HTTPS = 'https://ili9uj2kqf.execute-api.ap-southeast-2.amazonaws.com/staging';
+
+  // Keep WebSocket upgrades on the existing TLS listener; API Gateway REST
+  // proxy does not provide a WebSocket API.
   const API_WSS = 'wss://16.179.241.53';
 
   function rewriteUrl(value) {
